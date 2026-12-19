@@ -2116,12 +2116,13 @@ fn below_trace_an_agent_span_is_answered_and_discarded() {
     );
 }
 
-/// A policy that permits every command and spawning `hostname`, so the agent can start one tool.
+/// A policy that permits every command and spawning `getconf`, so the agent can start one tool.
+/// `getconf` and not `hostname`: the Shell implements `hostname`, so no tool would start.
 #[cfg(target_os = "linux")]
-const SPAWN_HOSTNAME: &str = r#"
+const SPAWN_GETCONF: &str = r#"
 permit(principal, action == Box::Action::"shell:exec", resource);
 permit(principal, action == Box::Action::"shell:spawn", resource)
-when { context.input.program == "hostname" };
+when { context.input.program == "getconf" };
 "#;
 
 /// The `strands.box.policy.resource` of every decision record whose action is `action`.
@@ -2166,11 +2167,11 @@ fn a_shared_proc_box_records_proc_shared_for_the_agent_and_its_tools() {
     needs_a_box!("a_shared_proc_box_records_proc_shared_for_the_agent_and_its_tools");
     let configured = Request::with_config(
         "telemetry-proc-shared",
-        SPAWN_HOSTNAME,
-        "[containment]\nprivate_proc = false\n\n[tool.hostname]\ncommand = [\"hostname\"]\n",
+        SPAWN_GETCONF,
+        "[containment]\nprivate_proc = false\n\n[tool.getconf]\ncommand = [\"getconf\"]\n",
     )
     .expect();
-    let output = configured.bash(r#"zsh -lc "hostname""#);
+    let output = configured.bash(r#"zsh -lc "getconf ARG_MAX""#);
     assert!(output.status.success(), "{output:?}");
 
     let text = std::fs::read_to_string(default_records(&configured.root())).expect("the records");
@@ -2180,7 +2181,7 @@ fn a_shared_proc_box_records_proc_shared_for_the_agent_and_its_tools() {
         "the agent shares /proc and must say so: {resources:?}\n{text}"
     );
     assert!(
-        resources.iter().any(|resource| resource == "hostname"),
+        resources.iter().any(|resource| resource == "getconf"),
         "the tool shares /proc and must say so: {resources:?}\n{text}"
     );
 }
@@ -2192,11 +2193,16 @@ fn a_private_proc_box_records_no_proc_shared() {
     needs_a_box!("a_private_proc_box_records_no_proc_shared");
     let configured = Request::with_config(
         "telemetry-proc-private",
-        SPAWN_HOSTNAME,
-        "[tool.hostname]\ncommand = [\"hostname\"]\n",
+        SPAWN_GETCONF,
+        "[tool.getconf]\ncommand = [\"getconf\"]\n",
     )
     .expect();
-    assert!(configured.bash(r#"zsh -lc "hostname""#).status.success());
+    assert!(
+        configured
+            .bash(r#"zsh -lc "getconf ARG_MAX""#)
+            .status
+            .success()
+    );
 
     let text = std::fs::read_to_string(default_records(&configured.root())).expect("the records");
     assert!(
