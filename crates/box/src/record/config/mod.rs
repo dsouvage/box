@@ -859,11 +859,6 @@ const DENY_WRITE_RECORD_VERSION: u32 = 38;
 /// key, so an older build refuses the box by its version.
 const SECRET_SOURCE_RECORD_VERSION: u32 = 39;
 
-/// The record version of a record with `[containment] private_proc = false`, so a build that
-/// predates the table refuses the box rather than resuming it with a private `/proc` it no longer
-/// asked for.
-const SHARED_PROC_RECORD_VERSION: u32 = 40;
-
 /// Monty is on unless the operator turns it off.
 fn monty_default() -> bool {
     true
@@ -894,6 +889,10 @@ const RESOURCE_LIMITS_RECORD_VERSION: u32 = 45;
 /// `secret.env` list, or `required`, so an older build refuses the box rather than attaching one
 /// credential under one variable.
 const MULTI_CREDENTIAL_RECORD_VERSION: u32 = 46;
+/// The record version of a record with `[containment] private_proc = false`, so a build that
+/// predates the table refuses the box rather than resuming it with a private `/proc` it no longer
+/// asked for.
+const SHARED_PROC_RECORD_VERSION: u32 = 47;
 
 /// Experimental mechanisms require explicit operator selection.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
