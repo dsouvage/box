@@ -669,15 +669,12 @@ pub fn execute_without_read_is_expressible() -> bool {
 
 /// Whether this host masks `/proc` and refuses a fresh procfs in a user namespace while still
 /// allowing the namespaces: the Kata-pod situation `[containment] private_proc = false` exists for.
-/// Never true off Linux. Probed on aarch64 only, where the masked-host tests run.
+/// Never true off Linux.
 ///
 /// A copy of `masked_proc_host` in the containment crate's `shared_proc_linux.rs`, forced by the
 /// crate boundary.
 #[cfg(target_os = "linux")]
 pub fn masked_proc_host() -> bool {
-    if !cfg!(target_arch = "aarch64") {
-        return false;
-    }
     use std::sync::OnceLock;
     static MASKED: OnceLock<bool> = OnceLock::new();
     *MASKED.get_or_init(|| {
